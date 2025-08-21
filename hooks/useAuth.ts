@@ -1,0 +1,54 @@
+import { authClient } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+
+export function useAuth() {
+  const router = useRouter()
+
+  const signIn = async (email: string, password: string) => {
+    const result = await authClient.signIn.email(
+      { email, password },
+      {
+        onSuccess: () => {
+          toast.success("Login realizado com sucesso!")
+          router.push("/dashboard") // ou sua rota
+        },
+        onError: (ctx) => {
+          toast.error(ctx.error.message || "Erro ao fazer login")
+        }
+      }
+    )
+    return result
+  }
+
+  const signUp = async (data: { name: string; email: string; password: string }) => {
+    const result = await authClient.signUp.email(data, {
+      onSuccess: () => {
+        toast.success("Conta criada com sucesso!")
+        router.push("/dashboard")
+      },
+      onError: (ctx) => {
+        toast.error(ctx.error.message || "Erro ao criar conta")
+      }
+    })
+    return result
+  }
+
+  const logout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Logout realizado")
+          router.push("/login")
+        }
+      }
+    })
+  }
+
+  return {
+    signIn,
+    signUp,
+    signOut: logout,
+    session: authClient.useSession()
+  }
+}
