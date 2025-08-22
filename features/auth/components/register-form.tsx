@@ -18,8 +18,12 @@ import {
 import { useAuth } from "@/hooks/useAuth"
 
 const registerSchema = z.object({
-  name: z.string(),
-  email: z.email("Email inválido"),
+  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  username: z.string()
+    .min(3, "Username deve ter pelo menos 3 caracteres")
+    .max(20, "Username deve ter no máximo 20 caracteres")
+    .regex(/^[a-zA-Z0-9_]+$/, "Username pode conter apenas letras, números e underscore"),
+  email: z.string().email("Email inválido"),
   password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
 })
 
@@ -36,6 +40,7 @@ export function RegisterForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
+      username: "",
       email: "",
       password: "",
     },
@@ -45,9 +50,10 @@ export function RegisterForm({
     setIsLoading(true)
     try {
       await signUp({
+        name: data.name,
+        username: data.username,
         email: data.email,
         password: data.password,
-        name: data.name,
       })
     } finally {
       setIsLoading(false)
@@ -73,7 +79,8 @@ export function RegisterForm({
                 <FormLabel>Nome</FormLabel>
                 <FormControl>
                   <Input
-                    type="name"
+                    type="text"
+                    placeholder="Seu nome completo"
                     disabled={isLoading}
                     {...field}
                   />
@@ -82,6 +89,26 @@ export function RegisterForm({
               </FormItem>
             )}
           />
+
+          <FormField
+            control={form.control}
+            name="username"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Username</FormLabel>
+                <FormControl>
+                  <Input
+                    type="text"
+                    placeholder="seu_username"
+                    disabled={isLoading}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={form.control}
             name="email"
@@ -91,6 +118,7 @@ export function RegisterForm({
                 <FormControl>
                   <Input
                     type="email"
+                    placeholder="seu@email.com"
                     disabled={isLoading}
                     {...field}
                   />
@@ -125,8 +153,8 @@ export function RegisterForm({
       </Form>
 
       <div className="text-center text-sm">
-        Ja possui uma conta?{" "}
-        <a href="/register" className="underline underline-offset-4">
+        Já possui uma conta?{" "}
+        <a href="/login" className="underline underline-offset-4">
           Login
         </a>
       </div>

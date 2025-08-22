@@ -11,7 +11,7 @@ export function useAuth() {
       {
         onSuccess: () => {
           toast.success("Login realizado com sucesso!")
-          router.push("/dashboard") // ou sua rota
+          router.push("/")
         },
         onError: (ctx) => {
           toast.error(ctx.error.message || "Erro ao fazer login")
@@ -21,11 +21,16 @@ export function useAuth() {
     return result
   }
 
-  const signUp = async (data: { name: string; email: string; password: string }) => {
+  const signUp = async (data: {
+    name: string;
+    username: string;
+    email: string;
+    password: string
+  }) => {
     const result = await authClient.signUp.email(data, {
       onSuccess: () => {
         toast.success("Conta criada com sucesso!")
-        router.push("/dashboard")
+        router.push("/")
       },
       onError: (ctx) => {
         toast.error(ctx.error.message || "Erro ao criar conta")
