@@ -1,5 +1,8 @@
 import { Elysia, t } from 'elysia'
 import { swagger } from '@elysiajs/swagger'
+import { authenticateRequest } from '../plugins/auth'
+import { errorCodes } from '@/lib/constants'
+import { tagsRoutes } from '../routes/tags'
 
 export const app = new Elysia({ prefix: '/api' })
   .onError(({ code, error, set }) => {
@@ -72,6 +75,28 @@ export const app = new Elysia({ prefix: '/api' })
     }
   })
   .use(swagger())
+  .derive(async ({ cookie }) => {
+    const { authenticated, userId } = await authenticateRequest(cookie)
+    return {
+      auth: {
+        authenticated,
+        userId
+      }
+    }
+  })
+  .onBeforeHandle(async ({ auth, set }) => {
+    if (!auth.authenticated || !auth.userId) {
+      set.status = 401;
+      return {
+        success: false,
+        error: {
+          code: errorCodes.AUTH_ERROR,
+          message: 'Você precisa estar autenticado para usar essa rota'
+        }
+      };
+    }
+  })
+  .use(tagsRoutes)
 
 export const GET = app.handle
 export const POST = app.handle

@@ -25,7 +25,7 @@ export function useAuth() {
     name: string;
     username: string;
     email: string;
-    password: string
+    password: string;
   }) => {
     const result = await authClient.signUp.email(data, {
       onSuccess: () => {
@@ -50,10 +50,35 @@ export function useAuth() {
     })
   }
 
+  const turnAdmin = async (id: string) => {
+    await authClient.admin.setRole({
+      userId: id,
+      role: "admin", // required
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Perfil atualizado com sucesso!")
+        },
+        onError: (ctx) => {
+          toast.error(ctx.error.message || "Erro ao atualizar perfil")
+        }
+      }
+    });
+  }
+
+  const isAdmin = () => {
+    const session = authClient.useSession()
+    if (session?.data?.user?.role === "admin") {
+      return true
+    }
+    return false
+  }
+
   return {
     signIn,
     signUp,
     signOut: logout,
-    session: authClient.useSession()
+    session: authClient.useSession(),
+    turnAdmin,
+    isAdmin
   }
 }

@@ -1,4 +1,3 @@
-import { useId } from "react"
 import {
   SearchIcon,
 } from "lucide-react"
@@ -8,8 +7,22 @@ import UserMenu from "@/components/user-menu"
 import { Menu } from "@/components/menu"
 import { Input } from "@/components/ui/input"
 
-export function Header() {
-  const id = useId()
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth"
+import { redirect } from "next/navigation"
+
+export async function Header() {
+
+  const session = await auth.api.getSession({
+    headers: await headers()
+  })
+
+  if (!session) {
+    redirect('/login')
+  }
+
+
+  console.log(session.user)
 
   return (
     <header className="border-b px-4 md:px-6">
@@ -23,7 +36,6 @@ export function Header() {
           {/* Search form */}
           <div className="relative">
             <Input
-              id={id}
               className="peer h-8 ps-8 pe-2"
               placeholder="Buscar..."
               type="search"
@@ -40,7 +52,9 @@ export function Header() {
             <NotificationMenu />
           </div>
           {/* User menu */}
-          <UserMenu />
+          <UserMenu
+            user={session.user}
+          />
         </div>
       </div>
     </header>
